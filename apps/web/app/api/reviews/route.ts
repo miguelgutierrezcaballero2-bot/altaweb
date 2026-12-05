@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     const reviews = reviewManager.findAll();
     return NextResponse.json({ reviews });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch reviews' },
       { status: 500 }
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const review = reviewManager.create(body);
     return NextResponse.json({ review }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create review' },
       { status: 400 }

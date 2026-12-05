@@ -31,6 +31,10 @@ export interface Order {
   userId: string;
   items: OrderItem[];
   subtotal: number;
+  discountCode?: string | null;
+  discountAmount?: number;
+  shippingCost?: number;
+  shippingCarrier?: string | null;
   tax: number;
   total: number;
   status: OrderStatus;
@@ -48,6 +52,10 @@ export interface CreateOrderInput {
   paymentMethod: string;
   shippingAddress: Address;
   billingAddress: Address;
+  discountCode?: string | null;
+  discountAmount?: number;
+  shippingCost?: number;
+  shippingCarrier?: string | null;
   trackingNumber?: string | null;
 }
 

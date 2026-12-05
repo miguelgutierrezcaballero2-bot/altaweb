@@ -39,28 +39,13 @@ import {
   selectTotalUnits,
   useCartStore,
 } from '@/lib/store/cart-store';
+import { formatPrice, formatShortDate } from '@/lib/format';
+import { apiRequest } from '@/lib/api/client';
 
-/** Formats prices in es-AR pesos (client island copy). */
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-/** Formats an ISO delivery estimate as a short es-AR date. */
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('es-AR', {
-    day: '2-digit',
-    month: 'short',
-  }).format(new Date(iso));
-}
-
-/** Server validation errors arrive in English; surface them in es-AR. */
+/** Server validation errors arrive in English; surface them in es-PE. */
 function translatePromoError(error: string): string {
   const minPurchase = /^Minimum purchase of \$(\d+(\.\d+)?) required$/.exec(error);
-  if (minPurchase) return `Compra mínima de $${Math.round(Number(minPurchase[1]))} requerida`;
+  if (minPurchase) return `Compra mínima de S/ ${Math.round(Number(minPurchase[1]))} requerida`;
 
   const known: Record<string, string> = {
     'Invalid promo code': 'El código ingresado no existe',
@@ -69,18 +54,18 @@ function translatePromoError(error: string): string {
     'Promotion has reached max uses': 'La promoción agotó sus usos disponibles',
     'Promotion not applicable to this category': 'La promoción no aplica a este rubro',
   };
-  return known[error] ?? 'No pudimos validar el código, probá de nuevo';
+  return known[error] ?? 'No pudimos validar el código, prueba de nuevo';
 }
 
 const checkoutSchema = z.object({
-  businessName: z.string().trim().min(3, 'Ingresá la razón social del negocio'),
-  contactName: z.string().trim().min(3, 'Ingresá la persona de contacto'),
-  email: z.email('Ingresá un correo válido'),
+  businessName: z.string().trim().min(3, 'Ingresa la razón social del negocio'),
+  contactName: z.string().trim().min(3, 'Ingresa la persona de contacto'),
+  email: z.email('Ingresa un correo válido'),
   notes: z.string().trim().max(300, 'Máximo 300 caracteres'),
-  street: z.string().trim().min(5, 'Ingresá calle y altura'),
-  city: z.string().trim().min(3, 'Ingresá la localidad'),
-  state: z.string().trim().min(3, 'Ingresá la provincia'),
-  zip: z.string().trim().min(4, 'Ingresá un código postal válido'),
+  street: z.string().trim().min(5, 'Ingresa dirección y número'),
+  city: z.string().trim().min(3, 'Ingresa el distrito o ciudad'),
+  state: z.string().trim().min(3, 'Ingresa el departamento'),
+  zip: z.string().trim().min(4, 'Ingresa un código postal válido'),
 });
 
 type CheckoutValues = z.infer<typeof checkoutSchema>;
@@ -102,7 +87,7 @@ interface PromoOutcome {
 }
 
 /** Country constant submitted with order addresses (B2B demo scope). */
-const ORDER_COUNTRY = 'Argentina';
+const ORDER_COUNTRY = 'Perú';
 
 interface CheckoutFormProps {
   /** Demo vendor user id from the seed (Phase-5-auth scaffolding). */
@@ -154,25 +139,29 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
   const applyPromo = async () => {
     const code = promoText.trim();
     if (!code) {
-      setPromoError('Ingresá un código para validar');
+      setPromoError('Ingresa un código para validar');
       return;
     }
     setValidatingPromo(true);
     setPromoError(null);
     try {
       const query = new URLSearchParams({ purchaseAmount: String(subtotal) });
-      const res = await fetch(
+      const res = await apiRequest<{ validation?: PromoOutcome; error?: string }>(
         `/api/promotions/${encodeURIComponent(code)}/validate?${query}`,
       );
-      const data = (await res.json()) as { validation?: PromoOutcome; error?: string };
-      if (!res.ok || !data.validation) {
-        setPromoError(data.error ?? 'No pudimos validar el código, probá de nuevo');
+      const data = res.data;
+      if (!res.ok || !data?.validation) {
+        setPromoError(data?.error ?? 'No pudimos validar el código, prueba de nuevo');
         setPromo(null);
         return;
       }
       if (!data.validation.isValid) {
         setPromo(null);
-        setPromoError(data.validation.error ?? 'Código inválido');
+        setPromoError(
+          data.validation.error
+            ? translatePromoError(data.validation.error)
+            : 'Código inválido',
+        );
         return;
       }
       setPromo({
@@ -198,7 +187,7 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
   const estimateShipping = async () => {
     const addressOk = await trigger(['street', 'city', 'state', 'zip']);
     if (!addressOk) {
-      setShippingError('Completá la dirección para estimar el envío');
+      setShippingError('Completa la dirección para estimar el envío');
       return;
     }
     setEstimating(true);
@@ -206,13 +195,15 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
     try {
       const query = new URLSearchParams({
         weight: String(totalUnits),
-        method: 'Standard',
+        method: 'Estándar',
         country: ORDER_COUNTRY,
       });
-      const res = await fetch(`/api/shipping/estimate?${query}`);
-      const data = (await res.json()) as { estimates?: ShippingEstimate[]; error?: string };
-      if (!res.ok || !data.estimates?.length) {
-        setShippingError(data.error ?? 'No pudimos estimar el envío, probá de nuevo');
+      const res = await apiRequest<{ estimates?: ShippingEstimate[]; error?: string }>(
+        `/api/shipping/estimate?${query}`,
+      );
+      const data = res.data;
+      if (!res.ok || !data?.estimates?.length) {
+        setShippingError(data?.error ?? 'No pudimos estimar el envío, prueba de nuevo');
         return;
       }
       setEstimates(data.estimates);
@@ -229,9 +220,11 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
   const selectedEstimate =
     estimates?.find((estimate) => estimate.carrier === selectedCarrier) ?? null;
 
-  const discount = promo?.isValid ? promo.discountAmount : 0;
+  const discount = promo?.isValid ? Math.min(promo.discountAmount, subtotal) : 0;
   const shippingCost = selectedEstimate?.cost ?? 0;
-  const estimatedTotal = Math.max(subtotal - discount, 0) + shippingCost;
+  const taxableBase = Math.max(subtotal - discount, 0);
+  const estimatedTax = Math.round(taxableBase * 0.18);
+  const estimatedTotal = taxableBase + estimatedTax + shippingCost;
 
   const onSubmit = async (values: CheckoutValues) => {
     setSubmitError(null);
@@ -249,30 +242,57 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
     };
 
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: demoUserId,
-          items: items.map(({ productId, name, price, image, qty }) => ({
-            productId,
-            name,
-            price,
-            quantity: qty,
-            image,
-          })),
-          paymentMethod: 'transferencia',
-          shippingAddress: address,
-          billingAddress: address,
-        }),
-      });
+      const res = await apiRequest<{ order?: { id: string }; error?: string }>(
+        '/api/orders',
+        {
+          method: 'POST',
+          body: {
+            userId: demoUserId,
+            items: items.map(({ productId, name, price, image, qty }) => ({
+              productId,
+              name,
+              price,
+              quantity: qty,
+              image,
+            })),
+            paymentMethod: 'transferencia',
+            shippingAddress: address,
+            billingAddress: address,
+            discountCode: promo?.isValid ? promo.code : null,
+            discountAmount: discount,
+            shippingCost,
+            shippingCarrier: selectedEstimate?.carrier ?? null,
+          },
+        },
+      );
 
-      const data = (await res.json()) as { order?: { id: string }; error?: string };
-      if (!res.ok || !data.order) {
+      const data = res.data;
+      if (!res.ok || !data?.order) {
         setSubmitError(
-          data.error ?? `No pudimos registrar el pedido (HTTP ${res.status}). Reintentá.`,
+          data?.error ?? `No pudimos registrar el pedido (HTTP ${res.status}). Reintenta.`,
         );
         return;
+      }
+
+      // Best-effort sync of promo usage and selected shipping estimate in the local mock.
+      if (promo?.isValid) {
+        void apiRequest(`/api/promotions/${encodeURIComponent(promo.code)}/validate`, {
+          method: 'POST',
+        }).catch(() => undefined);
+      }
+      if (selectedEstimate) {
+        await apiRequest('/api/shipping', {
+          method: 'POST',
+          body: {
+            orderId: data.order.id,
+            carrier: selectedEstimate.carrier,
+            trackingNumber: `AC-${data.order.id.slice(-6).toUpperCase()}`,
+            method: selectedEstimate.method,
+            cost: selectedEstimate.cost,
+            estimatedDelivery: selectedEstimate.estimatedDelivery,
+            address,
+          },
+        }).catch(() => undefined);
       }
 
       // Order accepted: empty the local cart, then navigate to confirmation.
@@ -294,7 +314,7 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
           </span>
           <p className="text-lg font-semibold">Tu carrito está vacío</p>
           <p className="text-sm text-muted-foreground">
-            Agregá equipos desde el catálogo antes de finalizar la compra.
+            Agrega equipos desde el catálogo antes de finalizar la compra.
           </p>
           <Button nativeButton={false} render={<Link href="/products" />}>
             Ver catálogo
@@ -321,7 +341,7 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
                 <Label htmlFor="businessName">Razón social</Label>
                 <Input
                   id="businessName"
-                  placeholder="Pollería Don Julián SRL"
+                  placeholder="Pollería Don Julián S.A.C."
                   autoComplete="organization"
                   {...register('businessName')}
                 />
@@ -346,7 +366,7 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
                 <Input
                   id="email"
                   type="email"
-                  placeholder="compras@negocios.com.ar"
+                  placeholder="compras@empresa.com.pe"
                   autoComplete="email"
                   {...register('email')}
                 />
@@ -358,7 +378,7 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
                 <Label htmlFor="notes">Notas para el pedido (opcional)</Label>
                 <Textarea
                   id="notes"
-                  placeholder="Horario de recepción, condiciones de entrega, req. factura A..."
+                  placeholder="Horario de recepción, condiciones de entrega, req. factura..."
                   {...register('notes')}
                 />
                 {errors.notes && (
@@ -388,10 +408,10 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="street">Calle y altura</Label>
+                <Label htmlFor="street">Dirección</Label>
                 <Input
                   id="street"
-                  placeholder="Av. Rivadavia 5432"
+                  placeholder="Av. Javier Prado Este 4200"
                   autoComplete="street-address"
                   {...register('street')}
                 />
@@ -400,22 +420,22 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="city">Localidad</Label>
-                <Input id="city" placeholder="Buenos Aires" {...register('city')} />
+                <Label htmlFor="city">Distrito / Ciudad</Label>
+                <Input id="city" placeholder="Lima" {...register('city')} />
                 {errors.city && (
                   <p className="text-xs text-destructive">{errors.city.message}</p>
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="state">Provincia</Label>
-                <Input id="state" placeholder="Buenos Aires" {...register('state')} />
+                <Label htmlFor="state">Departamento</Label>
+                <Input id="state" placeholder="Lima" {...register('state')} />
                 {errors.state && (
                   <p className="text-xs text-destructive">{errors.state.message}</p>
                 )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="zip">Código postal</Label>
-                <Input id="zip" placeholder="1424" autoComplete="postal-code" {...register('zip')} />
+                <Input id="zip" placeholder="15023" autoComplete="postal-code" {...register('zip')} />
                 {errors.zip && (
                   <p className="text-xs text-destructive">{errors.zip.message}</p>
                 )}
@@ -439,7 +459,7 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
                       onClick={() => setSelectedCarrier(estimate.carrier)}
                     >
                       {estimate.carrier} · {formatPrice(estimate.cost)} · entrega{' '}
-                      {formatDate(estimate.estimatedDelivery)}
+                      {formatShortDate(estimate.estimatedDelivery)}
                     </Button>
                   ))}
                 </div>
@@ -524,6 +544,10 @@ export function CheckoutForm({ demoUserId, demoPromoCodes }: CheckoutFormProps) 
                   </dd>
                 </div>
               )}
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">IGV (18%)</dt>
+                <dd className="font-medium">{formatPrice(estimatedTax)}</dd>
+              </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Envío</dt>
                 <dd className="font-medium">

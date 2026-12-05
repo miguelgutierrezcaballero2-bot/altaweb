@@ -39,5 +39,4 @@ yarn-error.log*
 .DS_Store
 *.pem
 
-# Raw product photo drop (served copies live in apps/web/public/products)
-img/
+# Images served by apps/web/app/img/[...path]/route.ts must be included in deployments.

@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     const products = productManager.findAll();
     return NextResponse.json({ products });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch products' },
       { status: 500 }
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const product = productManager.create(body);
     return NextResponse.json({ product }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create product' },
       { status: 400 }

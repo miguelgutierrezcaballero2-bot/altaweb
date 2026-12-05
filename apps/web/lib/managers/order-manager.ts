@@ -2,7 +2,7 @@
  * OrderManager — Singleton in-memory CRUD for Order entities
  */
 
-import type { Order, OrderStatus, CreateOrderInput, UpdateOrderStatusInput, OrderSummary, Address } from '../types/order';
+import type { Order, OrderStatus, CreateOrderInput, UpdateOrderStatusInput, OrderSummary } from '../types/order';
 
 class OrderManager {
   private static instance: OrderManager;
@@ -22,14 +22,21 @@ class OrderManager {
   public create(input: CreateOrderInput): Order {
     const now = new Date();
     const subtotal = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const tax = subtotal * 0.08;
-    const total = subtotal + tax;
+    const discountAmount = Math.min(Math.max(input.discountAmount ?? 0, 0), subtotal);
+    const shippingCost = Math.max(input.shippingCost ?? 0, 0);
+    const taxableBase = Math.max(subtotal - discountAmount, 0);
+    const tax = Math.round(taxableBase * 0.18);
+    const total = taxableBase + tax + shippingCost;
 
     const order: Order = {
       id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       userId: input.userId,
       items: input.items,
       subtotal,
+      discountCode: input.discountCode ?? null,
+      discountAmount,
+      shippingCost,
+      shippingCarrier: input.shippingCarrier ?? null,
       tax,
       total,
       status: 'pending',

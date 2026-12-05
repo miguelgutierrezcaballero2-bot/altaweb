@@ -14,7 +14,7 @@ export async function GET(
     const averageRating = reviewManager.getAverageRating(params.id);
     const count = reviewManager.getCount(params.id);
     return NextResponse.json({ averageRating, count });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch review stats' },
       { status: 500 }

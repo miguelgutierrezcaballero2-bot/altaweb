@@ -19,6 +19,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Loader2Icon, LogInIcon } from 'lucide-react';
 import { createSessionAction } from '@/components/auth/actions';
+import { apiRequest } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,8 +28,8 @@ import type { SessionClaims } from '@/lib/auth/session';
 import type { DemoAccount } from '@/lib/seed/catalog-seed';
 
 const loginSchema = z.object({
-  email: z.email('Ingresá un correo válido'),
-  password: z.string().min(1, 'Ingresá la contraseña'),
+  email: z.email('Ingresa un correo válido'),
+  password: z.string().min(1, 'Ingresa la contraseña'),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -61,16 +62,14 @@ export function LoginForm({ nextPath, demoAccounts }: LoginFormProps) {
     let fullName: string;
     let role: SessionClaims['role'];
     try {
-      const lookup = await fetch(
-        `/api/users?email=${encodeURIComponent(values.email)}`,
-      );
+      const lookup = await apiRequest<{
+        user?: { id: string; firstName: string; lastName: string; role: SessionClaims['role'] };
+      }>(`/api/users?email=${encodeURIComponent(values.email)}`);
       if (!lookup.ok) {
         setFormError('No encontramos una cuenta con ese correo');
         return;
       }
-      const { user } = (await lookup.json()) as {
-        user?: { id: string; firstName: string; lastName: string; role: SessionClaims['role'] };
-      };
+      const user = lookup.data?.user;
       if (!user) {
         setFormError('Respuesta inválida del servicio de cuentas');
         return;
@@ -85,22 +84,21 @@ export function LoginForm({ nextPath, demoAccounts }: LoginFormProps) {
 
     // 2. Verify credentials (POST /api/users/<id>/auth).
     try {
-      const auth = await fetch(`/api/users/${encodeURIComponent(userId)}/auth`, {
+      const auth = await apiRequest<{
+        result?: { user: { id: string; email: string; role: 'admin' | 'customer' }; token: string };
+      }>(`/api/users/${encodeURIComponent(userId)}/auth`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: values.email, password: values.password }),
+        body: { email: values.email, password: values.password },
       });
       if (auth.status === 401) {
-        setFormError('Credenciales incorrectas. Probá de nuevo.');
+        setFormError('Credenciales incorrectas. Prueba de nuevo.');
         return;
       }
       if (!auth.ok) {
         setFormError(`No pudimos iniciar sesión (HTTP ${auth.status})`);
         return;
       }
-      const { result } = (await auth.json()) as {
-        result?: { user: { id: string; email: string; role: 'admin' | 'customer' }; token: string };
-      };
+      const result = auth.data?.result;
       if (!result) {
         setFormError('Respuesta inválida del servicio de autenticación');
         return;
@@ -163,7 +161,7 @@ export function LoginForm({ nextPath, demoAccounts }: LoginFormProps) {
 
       <div className="rounded-xl border border-border bg-muted/40 p-4">
         <p className="text-xs font-medium text-muted-foreground">
-          Credenciales de demostración (cargalas tal cual)
+          Credenciales de demostración (cárgalas tal cual)
         </p>
         <ul className="mt-2 space-y-1.5 text-xs">
           {demoAccounts.map((account) => (

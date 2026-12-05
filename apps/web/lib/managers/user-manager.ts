@@ -2,7 +2,14 @@
  * UserManager — Singleton in-memory CRUD for User entities
  */
 
-import type { User, CreateUserInput, UpdateUserInput, AuthenticateUserInput, AuthenticateUserResult, Address } from '../types/user';
+import type { User, CreateUserInput, UpdateUserInput, AuthenticateUserInput, AuthenticateUserResult } from '../types/user';
+
+/** Strip the password field before returning a user outside UserManager. */
+export function toSafeUser(user: User): Omit<User, 'password'> {
+  const safeUser: Omit<User, 'password'> & { password?: string } = { ...user };
+  delete safeUser.password;
+  return safeUser;
+}
 
 class UserManager {
   private static instance: UserManager;
@@ -98,10 +105,9 @@ class UserManager {
     this.users.set(user.id, user);
 
     const token = `token_${user.id}_${Date.now()}`;
-    const { password: _, ...safeUser } = user;
 
     return {
-      user: safeUser,
+      user: toSafeUser(user),
       token,
     };
   }

@@ -227,3 +227,12 @@ Recorded follow-ups for the domain owner (not UI work):
 - **Storefront integration** (parallel polish found in the working tree, reviewed and kept): merchandising hero with featured product, photo-backed category tiles with icon fallback, card hover/contain treatment, dedicated search submit button, base CSS moved into `@layer base`.
 - **Token regression fixed**: the working tree had `--secondary` as a yellow `hsla(56,90%,49%)` and `--muted-foreground` as `hwb(51 75% 23%)` — both restored to the warm palette values (`#8a5a33` wood, `#806c55` warm beige) per the token comments.
 - **Verification**: `check-types` exit 0, `build` exit 0, `npm run e2e` **21/21 passed** (added catalog assertion: 28 cards, 28 local `/products/*` images), browser review of `/` and `/products` (28 equipos; facet counts 10/12/6).
+
+## Departments: curated navigation layer (post-series)
+
+The category bar gained a **Categorías** tab exposing eight storefront departments (Bar, Cafetería, Cocina, Comedor Y Servicio, Equipos, Insumos, Limpieza, Panadería Y Repostería). The product contract has no department field, so the grouping lives in `apps/web/lib/content/departments.ts` as **content keyed by real SKUs** and is consumed through a new `?department=<slug>` parameter on `/products` (listing scope, facet counts, active chip, title/description, sort carry-over).
+
+- Departments are a merchandising layer, not domain taxonomy: a product may appear in several (a samovar is Bar and Cafetería). Nothing is fabricated — the page filters the real catalog by SKU.
+- **Insumos has no SKUs yet**, so it renders the honest empty state ("Todavía no tenemos equipos en Insumos") instead of placeholder products. Same for any department that empties out.
+- Follow-up for the domain owner: promote this to the contract (`product.department` or parent/child categories) and drop the SKU curation once the catalog has real department assignment; the megamenu/facets should then read it from `categoryManager`/`productManager` like the rubros do.
+- Covered by E2E: tab lists the eight departments, `/products?department=bar` returns its four curated products with a removable chip, `/products?department=insumos` shows the honest empty state.

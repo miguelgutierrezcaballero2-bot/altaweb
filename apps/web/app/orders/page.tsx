@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { requireVerifiedSession } from '@/lib/auth/session';
+import { formatDateTime, formatPrice } from '@/lib/format';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -42,21 +43,6 @@ const STATUS_LABELS: Record<string, string> = {
   delivered: 'Entregado',
   cancelled: 'Cancelado',
 };
-
-function formatDate(iso: string): string {
-  return new Intl.DateTimeFormat('es-AR', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(iso));
-}
-
-function formatArs(value: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
 
 export default async function OrdersPage() {
   // Gate first: anonymous users are redirected to /login?next=/orders.
@@ -105,8 +91,8 @@ export default async function OrdersPage() {
             <p className="text-lg font-semibold">Todavía no hay pedidos</p>
             <p className="text-sm text-muted-foreground">
               {isAdmin
-                ? 'Cuando se registre el primer pedido va a aparecer acá.'
-                : 'Cuando finalices una compra el pedido va a aparecer acá.'}
+                ? 'Cuando se registre el primer pedido aparecerá aquí.'
+                : 'Cuando finalices una compra el pedido aparecerá aquí.'}
             </p>
             <Button
               variant="outline"
@@ -141,7 +127,7 @@ export default async function OrdersPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {formatDate(order.createdAt)}
+                    {formatDateTime(order.createdAt)}
                   </td>
                   <td className="hidden px-4 py-3 sm:table-cell">
                     {order.items.reduce((sum, item) => sum + item.quantity, 0)}{' '}
@@ -157,7 +143,7 @@ export default async function OrdersPage() {
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right font-semibold">
-                    {formatArs(order.total)}
+                    {formatPrice(order.total)}
                   </td>
                 </tr>
               ))}

@@ -20,7 +20,7 @@ export async function GET(
         : undefined,
     });
     return NextResponse.json({ validation: result });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to validate promotion' },
       { status: 400 }
@@ -42,7 +42,7 @@ export async function POST(
       );
     }
     return NextResponse.json({ promotion });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to apply discount' },
       { status: 400 }

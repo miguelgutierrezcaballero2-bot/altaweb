@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
     const carts = cartManager.findAll();
     return NextResponse.json({ carts });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch carts' },
       { status: 500 }
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const cart = cartManager.create(body);
     return NextResponse.json({ cart }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create cart' },
       { status: 400 }

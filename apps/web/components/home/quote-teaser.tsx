@@ -9,41 +9,40 @@ import { ClockIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
-const QUOTE_EMAIL = 'ventas@altacocina.com';
+const QUOTE_EMAIL = 'ventas@altacocina.com.pe';
 
 export function QuoteTeaser() {
   return (
     <section
       id="cotizacion"
-      aria-label="Cotizaciones B2B"
+      aria-label="Cotizaciones para empresas"
       className="scroll-mt-40"
     >
       <Card className="border-primary/30 bg-primary/5">
         <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xl space-y-2">
             <h2 className="text-2xl font-bold tracking-tight">
-              Cotizaciones B2B por rubro
+              Cotizaciones para empresas
             </h2>
             <p className="text-sm text-muted-foreground">
-              Armamos presupuestos a medida para pollerías, cafeterías y
-              pizzerías: recomendación de equipos, flete e instalación.
-              Contanos qué estás montando y te respondemos en el día.
+              Cotizamos tus pedidos según el rubro de tu negocio.
             </p>
             <p className="text-xs text-muted-foreground">
-              Formulario web disponible: generás la solicitud en el momento
+              Formulario web disponible: generas la solicitud en el momento
               y la resolvemos por atención comercial.
             </p>
           </div>
           <div className="flex flex-col items-start gap-2">
             <Button
               nativeButton={false}
-              render={<Link href="/quote" />}
+              render={<Link href="/ventas-corporativas/registro" />}
             >
               Solicitar cotización
             </Button>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <ClockIcon className="size-3.5 text-primary" />
-              Atención comercial: Lun a Vie, 9 a 18 h · {QUOTE_EMAIL}
+              Atención comercial: Lun a Vie, 9 a 18 h · Sábados, 9 a 14 pm
+              {" · "}Correo: {QUOTE_EMAIL}
             </span>
           </div>
         </CardContent>

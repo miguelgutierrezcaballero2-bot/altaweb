@@ -4,6 +4,16 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { orderManager } from '@/lib/managers/order-manager';
+import type { OrderStatus } from '@/lib/types/order';
+
+const ORDER_STATUSES = new Set<OrderStatus>([
+  'pending',
+  'confirmed',
+  'processing',
+  'shipped',
+  'delivered',
+  'cancelled',
+]);
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,13 +27,16 @@ export async function GET(request: NextRequest) {
     }
 
     if (status) {
-      const orders = orderManager.findByStatus(status as any);
+      if (!ORDER_STATUSES.has(status as OrderStatus)) {
+        return NextResponse.json({ orders: [] });
+      }
+      const orders = orderManager.findByStatus(status as OrderStatus);
       return NextResponse.json({ orders });
     }
 
     const orders = orderManager.findAll();
     return NextResponse.json({ orders });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch orders' },
       { status: 500 }
@@ -36,7 +49,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const order = orderManager.create(body);
     return NextResponse.json({ order }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create order' },
       { status: 400 }

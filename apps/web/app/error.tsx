@@ -28,7 +28,7 @@ export default function GlobalError({
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
         Ocurrió un error inesperado y no pudimos cargar esta vista. Tus datos del
-        carrito están a salvo; probá de nuevo o volvé al inicio.
+        carrito están a salvo; prueba de nuevo o vuelve al inicio.
       </p>
       {error.digest && (
         <p className="mt-1 text-xs text-muted-foreground/70">

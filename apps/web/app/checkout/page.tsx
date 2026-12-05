@@ -34,7 +34,7 @@ export default async function CheckoutPage() {
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Finalizar compra</h1>
         <p className="text-muted-foreground">
-          Completá los datos del negocio, validá tu código y estimá el envío.
+          Completa los datos del negocio, valida tu código y estima el envío.
           Vendido a nombre de <span className="font-medium">{session.fullName}</span>.
         </p>
       </header>

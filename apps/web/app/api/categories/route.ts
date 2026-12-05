@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 
     const categories = categoryManager.findAll();
     return NextResponse.json({ categories });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch categories' },
       { status: 500 }
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const category = categoryManager.create(body);
     return NextResponse.json({ category }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create category' },
       { status: 400 }

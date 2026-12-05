@@ -3,7 +3,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { userManager } from '@/lib/managers/user-manager';
+import { toSafeUser, userManager } from '@/lib/managers/user-manager';
 
 export async function GET(
   request: NextRequest,
@@ -15,9 +15,8 @@ export async function GET(
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-    const { password: _, ...safeUser } = user;
-    return NextResponse.json({ user: safeUser });
-  } catch (error) {
+    return NextResponse.json({ user: toSafeUser(user) });
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch user' },
       { status: 500 }
@@ -36,9 +35,8 @@ export async function PUT(
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-    const { password: _, ...safeUser } = user;
-    return NextResponse.json({ user: safeUser });
-  } catch (error) {
+    return NextResponse.json({ user: toSafeUser(user) });
+  } catch {
     return NextResponse.json(
       { error: 'Failed to update user' },
       { status: 400 }
@@ -57,7 +55,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
     return NextResponse.json({ deleted: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to delete user' },
       { status: 500 }

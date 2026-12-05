@@ -39,20 +39,20 @@ test('vendor buys with promo BIENVENIDA10 and confirms the order', async ({
   const drawer = page.getByRole('dialog');
   await expect(drawer).toBeVisible();
   await expect(drawer.getByText(/Freidora/)).toBeVisible();
-  await expect(drawer.getByText(/1\.845\.000/).first()).toBeVisible();
+  await expect(drawer.getByText(/1,845,000/).first()).toBeVisible();
 
   // 3. Cart drawer → checkout.
   await drawer.getByRole('button', { name: 'Continuar compra' }).click();
   await expect(page).toHaveURL(/\/checkout$/);
 
   // 4. Fill the required business + shipping fields.
-  await page.locator('#businessName').fill('Pollería Don Julián SRL');
+  await page.locator('#businessName').fill('Pollería Don Julián S.A.C.');
   await page.locator('#contactName').fill('Julián Fernández');
-  await page.locator('#email').fill('compras@negocios.com.ar');
-  await page.locator('#street').fill('Av. Rivadavia 5432');
-  await page.locator('#city').fill('Buenos Aires');
-  await page.locator('#state').fill('CABA');
-  await page.locator('#zip').fill('1424');
+  await page.locator('#email').fill('compras@empresa.com.pe');
+  await page.locator('#street').fill('Av. Javier Prado Este 4200');
+  await page.locator('#city').fill('Lima');
+  await page.locator('#state').fill('Lima');
+  await page.locator('#zip').fill('15023');
 
   // 5. Apply the seeded promo code.
   await page.getByLabel('Código de descuento').fill('BIENVENIDA10');

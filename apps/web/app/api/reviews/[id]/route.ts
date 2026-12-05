@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Review not found' }, { status: 404 });
     }
     return NextResponse.json({ review });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch review' },
       { status: 500 }
@@ -47,7 +47,7 @@ export async function PUT(
     }
 
     return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to update review' },
       { status: 400 }

@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
     }
     return NextResponse.json({ notification });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch notification' },
       { status: 500 }
@@ -35,7 +35,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
     }
     return NextResponse.json({ notification: updated });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to update notification' },
       { status: 400 }
@@ -54,7 +54,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
     }
     return NextResponse.json({ deleted: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to delete notification' },
       { status: 500 }

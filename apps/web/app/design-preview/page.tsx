@@ -162,7 +162,7 @@ export default function DesignPreviewPage() {
                 <Skeleton className="h-4 w-1/2" />
               </CardContent>
               <CardFooter className="justify-between">
-                <span className="text-lg font-bold text-primary">$ 1.450.000</span>
+                <span className="text-lg font-bold text-primary">S/ 1,450,000</span>
                 <Button size="sm">Agregar</Button>
               </CardFooter>
             </Card>
@@ -194,7 +194,7 @@ export default function DesignPreviewPage() {
               <Label htmlFor="demo-category">Categoría</Label>
               <Select defaultValue="pollerias">
                 <SelectTrigger id="demo-category" className="w-full">
-                  <SelectValue placeholder="Elegí una categoría" />
+                  <SelectValue placeholder="Elige una categoría" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="pollerias">Pollerías</SelectItem>
@@ -220,7 +220,7 @@ export default function DesignPreviewPage() {
               Potencia 12kW, 220V trifásico · medidas 80×70×95cm.
             </TabsContent>
             <TabsContent value="shipping" className="pt-2 text-sm text-muted-foreground">
-              Flete calculado por zona · instalación incluida en CABA y GBA.
+              Flete calculado por zona · instalación incluida en Lima Metropolitana.
             </TabsContent>
             <TabsContent value="reviews" className="pt-2 text-sm text-muted-foreground">
               4.8 promedio sobre 37 valoraciones verificadas.

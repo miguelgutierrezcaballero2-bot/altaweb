@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
     const notifications = notificationManager.findByUser(userId);
     return NextResponse.json({ notifications });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch notifications' },
       { status: 500 }
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const notification = notificationManager.create(body);
     return NextResponse.json({ notification }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create notification' },
       { status: 400 }

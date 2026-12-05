@@ -12,7 +12,7 @@ test('anonymous /checkout redirects to login preserving the next target', async 
 }) => {
   await page.goto('/checkout');
   await expect(page).toHaveURL(/\/login\?next=%2Fcheckout$/);
-  await expect(page.getByRole('heading', { name: /Iniciá sesión/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Inicia sesión/ })).toBeVisible();
 });
 
 test('wrong password shows a visible error', async ({ page }) => {

@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { formatPrice } from '@/components/catalog/product-card';
+import { formatDate, formatDateTime, formatPrice } from '@/lib/format';
 import { requireVerifiedSession } from '@/lib/auth/session';
 
 /** HTTP-serialized Address as returned by the orders/shipping APIs. */
@@ -44,6 +44,10 @@ interface OrderView {
     image: string | null;
   }[];
   subtotal: number;
+  discountCode?: string | null;
+  discountAmount?: number;
+  shippingCost?: number;
+  shippingCarrier?: string | null;
   tax: number;
   total: number;
   status: string;
@@ -119,15 +123,8 @@ export default async function OrderConfirmationPage({
   }
 
   const statusLabel = STATUS_LABELS[order.status] ?? order.status;
-  const placedAt = new Intl.DateTimeFormat('es-AR', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(order.createdAt));
-  const eta = shipping
-    ? new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium' }).format(
-        new Date(shipping.estimatedDelivery),
-      )
-    : null;
+  const placedAt = formatDateTime(order.createdAt);
+  const eta = shipping ? formatDate(shipping.estimatedDelivery) : null;
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
@@ -195,10 +192,31 @@ export default async function OrderConfirmationPage({
                   <dt className="text-muted-foreground">Subtotal</dt>
                   <dd className="font-medium">{formatPrice(order.subtotal)}</dd>
                 </div>
+                {(order.discountAmount ?? 0) > 0 && (
+                  <div className="flex items-center justify-between gap-4">
+                    <dt className="flex items-center gap-1.5 text-muted-foreground">
+                      Descuento
+                      {order.discountCode && (
+                        <Badge variant="secondary">{order.discountCode}</Badge>
+                      )}
+                    </dt>
+                    <dd className="font-medium text-primary">
+                      −{formatPrice(order.discountAmount ?? 0)}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">Impuestos internos (8%)</dt>
+                  <dt className="text-muted-foreground">IGV (18%)</dt>
                   <dd className="font-medium">{formatPrice(order.tax)}</dd>
                 </div>
+                {(order.shippingCost ?? 0) > 0 && (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">
+                      Envío{order.shippingCarrier ? ` (${order.shippingCarrier})` : ''}
+                    </dt>
+                    <dd className="font-medium">{formatPrice(order.shippingCost ?? 0)}</dd>
+                  </div>
+                )}
                 <Separator />
                 <div className="flex items-baseline justify-between gap-4">
                   <dt className="text-base font-semibold">Total</dt>
@@ -265,7 +283,7 @@ export default async function OrderConfirmationPage({
                 <br />
                 {order.shippingAddress.city}, {order.shippingAddress.state}
                 <br />
-                CP {order.shippingAddress.zip} · {order.shippingAddress.country}
+                Código postal {order.shippingAddress.zip} · {order.shippingAddress.country}
               </address>
               <p className="text-xs text-muted-foreground">
                 Facturación a la misma dirección · Pago: transferencia

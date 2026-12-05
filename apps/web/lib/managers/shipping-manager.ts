@@ -9,7 +9,6 @@ import type {
   TrackingInfo,
   TrackingEvent,
   CostEstimate,
-  ShippingStatus,
   Address,
 } from '../types/shipping';
 
@@ -104,16 +103,16 @@ class ShippingManager {
     if (shipment.shippedAt) {
       events.push({
         timestamp: shipment.shippedAt,
-        location: 'Warehouse',
-        description: 'Package shipped',
+        location: 'Almacén Lima',
+        description: 'Pedido despachado',
         status: 'in_transit',
       });
     }
     if (shipment.deliveredAt) {
       events.push({
         timestamp: shipment.deliveredAt,
-        location: 'Destination',
-        description: 'Package delivered',
+        location: 'Destino',
+        description: 'Pedido entregado',
         status: 'delivered',
       });
     }
@@ -129,24 +128,24 @@ class ShippingManager {
     };
   }
 
-  /** Estimate shipping cost (returns sample estimates) */
+  /** Estimate shipping cost (simulated PEN tariffs for local demo) */
   public estimateCost(
     address: Address,
     weight: number,
     method: string
   ): CostEstimate[] {
-    const baseCost = weight * 2.5;
+    const baseCost = weight * 25;
     const carriers = [
-      { carrier: 'Standard', surcharge: 0 },
-      { carrier: 'Express', surcharge: 15 },
-      { carrier: 'Overnight', surcharge: 30 },
+      { carrier: 'Estándar', surcharge: 0 },
+      { carrier: 'Express', surcharge: 60 },
+      { carrier: 'Urgente', surcharge: 120 },
     ];
 
     return carriers.map((c) => ({
       carrier: c.carrier,
       method,
       cost: Math.round((baseCost + c.surcharge) * 100) / 100,
-      estimatedDelivery: new Date(Date.now() + (c.carrier === 'Standard' ? 7 : c.carrier === 'Express' ? 3 : 1) * 86400000),
+      estimatedDelivery: new Date(Date.now() + (c.carrier === 'Estándar' ? 7 : c.carrier === 'Express' ? 3 : 1) * 86400000),
     }));
   }
 }

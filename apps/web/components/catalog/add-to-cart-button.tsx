@@ -30,7 +30,7 @@ export function AddToCartButton({ product, stock, className }: AddToCartButtonPr
   return (
     <Button
       size="sm"
-      className={className}
+      className={`!bg-[#5C677D] !text-white hover:!bg-[#4D576B] ${className ?? ''}`}
       disabled={soldOut}
       onClick={() =>
         addItem({

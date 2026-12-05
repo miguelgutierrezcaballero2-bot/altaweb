@@ -4,25 +4,40 @@
 
 import Link from "next/link";
 import { ClockIcon, ShieldCheckIcon, TagIcon, TruckIcon } from "lucide-react";
-import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatPrice, ProductCard } from "@/components/catalog/product-card";
-import { categoryManager } from "@/lib/managers/category-manager";
+import { ProductCard } from "@/components/catalog/product-card";
 import { productManager } from "@/lib/managers/product-manager";
 import { promotionManager } from "@/lib/managers/promotion-manager";
 import { ensureCatalogSeeded } from "@/lib/seed/catalog-seed";
 import { CampaignStrip } from "@/components/home/campaign-strip";
+import { BannerCarousel } from "@/components/home/banner-carousel";
 import { CategoryTiles } from "@/components/home/category-tiles";
+import { ProductReferenceCarousel } from "@/components/catalog/product-reference-carousel";
 import { QuoteTeaser } from "@/components/home/quote-teaser";
+import { getFeaturedProductsForHome } from "@/lib/content/home-merchandising";
+import { OFFER_PRODUCT_REFERENCES } from "@/lib/content/product-references";
+import { DEPARTMENTS } from "@/lib/content/departments";
 
 /** Trust strip copy sourced from the footer contract (existing business facts). */
 const TRUST_POINTS = [
-  { icon: TagIcon, label: "Cotizaciones B2B por rubro" },
+  { icon: TagIcon, label: "Cotizaciones para empresas" },
   { icon: ClockIcon, label: "Atención comercial: Lun a Vie, 9 a 18 h" },
   { icon: TruckIcon, label: "Flete e instalación en todo el país" },
   { icon: ShieldCheckIcon, label: "Garantía oficial y repuestos" },
 ];
+
+const SPECIALTY_IMAGES: Record<string, string> = {
+  limpieza: "/img/1limpieza-1536x1536.png",
+  equipos: "/img/2equipos-1536x1536.png",
+  "panaderia-reposteria": "/img/3panaderia-y-resposteria-1536x1536.png",
+  cuberteria: "/img/4cuberteria-1536x1536.png",
+  vajilla: "/img/5vajilla-1536x1536.png",
+  cristaleria: "/img/6cristaleria-1536x1536.png",
+  cafeteria: "/img/7cafeteria-1536x1536.png",
+  insumos: "/img/8insumos-1536x1536.png",
+  bar: "/img/9bar-scaled.png",
+  "comedor-servicio": "/img/10comedor-y-servicio-scaled.png",
+};
 
 export default function HomePage() {
   // Render workers may boot with empty singleton maps; guarantee the seed.
@@ -31,116 +46,37 @@ export default function HomePage() {
   const campaigns = promotionManager
     .getActivePromotions()
     .toSorted((a, b) => a.code.localeCompare(b.code));
-  const categories = categoryManager
-    .findAll()
-    .toSorted((a, b) => a.sortOrder - b.sortOrder);
-  // Use the same deterministic merchandising order for the hero and product row.
-  const destacados = productManager
-    .getFeatured()
-    .toSorted(
-      (a, b) =>
-        b.rating - a.rating || a.price - b.price || a.id.localeCompare(b.id),
-    )
-    .slice(0, 4);
-  const heroProduct = destacados[0];
-  const categoryImages = Object.fromEntries(
-    [
-      ["pollerias", "POL-ABL-001"],
-      ["cafeterias", "CAF-SAM-001"],
-      ["pizzerias", "PZX-IMP-001"],
-    ].flatMap(([slug, sku]) => {
-      const category = categories.find((item) => item.slug === slug);
-      const product = productManager.findAll().find((item) => item.sku === sku);
-      return category && product?.images[0]
-        ? [[category.id, product.images[0]]]
-        : [];
-    }),
-  );
+  const specialtyDepartments = Object.keys(SPECIALTY_IMAGES).flatMap((slug) => {
+    const department = DEPARTMENTS.find((item) => item.slug === slug);
+    return department ? [department] : [];
+  });
+  const destacados = getFeaturedProductsForHome(productManager.getFeatured());
+  const campaignProducts = destacados;
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-12 px-4 py-6 sm:space-y-16 sm:py-10">
-      <section
-        aria-labelledby="home-title"
-        className="relative isolate overflow-hidden rounded-2xl bg-[#3d2b1f] text-[#fff8f1] shadow-lg"
-      >
-        <div className="grid min-h-[25rem] lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative z-10 flex flex-col items-start justify-center gap-5 p-6 sm:p-10 lg:p-12">
-            <Badge className="border border-white/20 bg-white/10 text-white hover:bg-white/10">
-              Equipamiento gastronómico B2B
-            </Badge>
-            <div className="max-w-xl space-y-4">
-              <h1
-                id="home-title"
-                className="text-4xl font-bold leading-[1.08] tracking-tight text-balance sm:text-5xl"
-              >
-                Todo listo para hacer crecer tu cocina.
-              </h1>
-              <p className="max-w-lg text-base leading-relaxed text-white/75 sm:text-lg">
-                Equipos profesionales para pollerías, cafeterías y pizzerías,
-                con atención comercial y cotizaciones por rubro.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                size="lg"
-                nativeButton={false}
-                render={<Link href="/products" />}
-              >
-                Explorar equipos
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                nativeButton={false}
-                render={<Link href="/quote" />}
-              >
-                Pedir cotización
-              </Button>
-            </div>
-            {campaigns[0] && (
-              <p className="text-sm text-white/75">
-                Promoción vigente:{" "}
-                <span className="font-semibold text-white">
-                  {campaigns[0].code}
-                </span>
-              </p>
-            )}
-          </div>
+    <main className="mx-auto w-full max-w-7xl space-y-10 px-4 py-6 sm:space-y-14 sm:py-8">
+      <BannerCarousel />
+      <CampaignStrip promotions={campaigns} products={campaignProducts} />
+      <div id="ofertas" className="scroll-mt-36 space-y-3">
+        <ProductReferenceCarousel
+          items={OFFER_PRODUCT_REFERENCES}
+          listLabel="Productos de referencia para Ofertas"
+          itemLabel="Oferta"
+          itemLabelClassName="text-destructive"
+          eyebrow="DESCUBRE LAS OFERTAS QUE TENEMOS PARA TI"
+        />
+        <Link
+          href="/offers"
+          className="inline-flex text-sm font-semibold text-primary hover:underline underline-offset-4"
+        >
+          Ver todos los productos
+        </Link>
+      </div>
 
-          {heroProduct && (
-            <Link
-              href={`/products/${heroProduct.id}`}
-              className="group relative min-h-64 overflow-hidden bg-[#f7efe5] lg:min-h-full"
-              aria-label={`Ver ${heroProduct.name}`}
-            >
-              <Image
-                src={heroProduct.images[0]}
-                alt={heroProduct.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 48vw"
-                className="object-contain p-8 transition-transform duration-500 group-hover:scale-105 sm:p-12"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-6 pb-5 pt-16 text-white sm:px-8">
-                <p className="text-xs font-semibold tracking-[0.16em] text-white/70 uppercase">
-                  Equipo destacado
-                </p>
-                <p className="mt-1 text-lg font-semibold">{heroProduct.name}</p>
-                <p className="mt-1 text-sm font-bold">
-                  {formatPrice(heroProduct.price)}
-                </p>
-              </div>
-            </Link>
-          )}
-        </div>
-      </section>
-
-      <div className="space-y-12 sm:space-y-16">
-        <CampaignStrip promotions={campaigns} />
+      <div className="space-y-10 sm:space-y-14">
         <CategoryTiles
-          categories={categories}
-          imageByCategory={categoryImages}
+          departments={specialtyDepartments}
+          imageByDepartment={SPECIALTY_IMAGES}
         />
 
         {destacados.length > 0 && (

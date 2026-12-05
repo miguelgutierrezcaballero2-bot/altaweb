@@ -2,12 +2,16 @@
  * Demo catalog seed — one-shot bootstrap of the three storefront rubros and
  * a realistic B2B equipment spread for development smoke tests.
  *
- * Idempotent: if the managers already hold data, seeding is skipped so a
- * server restart (or dev HMR reload) never duplicates rows.
+ * Reference products are added idempotently alongside the base catalog.
  *
- * Product photos are the local gastronomic equipment images in public/products.
+ * Product photos are the local gastronomic equipment images in root `img/`,
+ * served via `/img/[...path]`.
  */
 
+import {
+  OFFER_PRODUCT_REFERENCES,
+  PROMOTION_PRODUCT_REFERENCES,
+} from '@/lib/content/product-references';
 import { categoryManager } from '@/lib/managers/category-manager';
 import { productManager } from '@/lib/managers/product-manager';
 import { promotionManager } from '@/lib/managers/promotion-manager';
@@ -16,19 +20,19 @@ import type { CreateProductInput } from '@/lib/types/product';
 import type { CreatePromotionInput } from '@/lib/types/promotion';
 
 const PRODUCT_IMAGES = [
-  '/products/Sarten-Hawkins-Grill-con-Tapa-30-cm-Hierro-Fundido-Con-Interior-Antiadherente-DCGP30G.jpg',
-  '/products/Ablandador-de-Carne-Chef-Master-90009.jpg',
-  '/products/Contenedor-Cambro-Isotermico-Mantenedor-de-Bebidas-9.5-Lt.-250LCD-131-1.jpg',
-  '/products/camrack-cambro-cesto-estandar-con-espigas-tamano-completo-PR314-151.jpg',
-  '/products/prensapapa_wico_PR-16.jpg',
-  '/products/Espatula-Flexible-Perforada-Chef-Master-90285-2.jpg',
-  '/products/Organizador-Jinde-Porta-Vasos-y-Tapas-de-6-Compartimentos-JD-86216-3.jpg',
-  '/products/Bowl-Pioli-Multiusos-Neptuno-de-7.5-cm-35AP07.jpg',
-  '/products/Samovar-Sunnex-de-8.5-Lt-con-Tapa-Hidraulica-Electrico-X813087v-1.jpg',
-  '/products/Dispensador-Alcosa-de-Jugo-8-Lt-Cabeza-Plateado-X23688P-1.jpg',
-  '/products/Plato-pioli-tendido-poem-de-30-cm-18ML30.jpg',
-  '/products/Maquina-Imperia-para-Pastas-Modelo-Rame.jpg',
-  '/products/Prensa-Precurada-Tortilla-Pataconera-Victoria-Press-6.5-1.jpg',
+  '/img/Sarten-Hawkins-Grill-con-Tapa-30-cm-Hierro-Fundido-Con-Interior-Antiadherente-DCGP30G.jpg',
+  '/img/Ablandador-de-Carne-Chef-Master-90009.jpg',
+  '/img/Contenedor-Cambro-Isotermico-Mantenedor-de-Bebidas-9.5-Lt.-250LCD-131-1.jpg',
+  '/img/camrack-cambro-cesto-estandar-con-espigas-tamano-completo-PR314-151.jpg',
+  '/img/prensapapa_wico_PR-16.jpg',
+  '/img/Espatula-Flexible-Perforada-Chef-Master-90285-2.jpg',
+  '/img/Organizador-Jinde-Porta-Vasos-y-Tapas-de-6-Compartimentos-JD-86216-3.jpg',
+  '/img/Bowl-Pioli-Multiusos-Neptuno-de-7.5-cm-35AP07.jpg',
+  '/img/Samovar-Sunnex-de-8.5-Lt-con-Tapa-Hidraulica-Electrico-X813087v-1.jpg',
+  '/img/Dispensador-Alcosa-de-Jugo-8-Lt-Cabeza-Plateado-X23688P-1.jpg',
+  '/img/Plato-pioli-tendido-poem-de-30-cm-18ML30.jpg',
+  '/img/Maquina-Imperia-para-Pastas-Modelo-Rame.jpg',
+  '/img/Prensa-Precurada-Tortilla-Pataconera-Victoria-Press-6.5-1.jpg',
 ] as const;
 
 function image(index: number): string {
@@ -426,15 +430,15 @@ const DEMO_USER_INPUTS = [
     password: 'demo-password',
     firstName: 'Sofía',
     lastName: 'González',
-    phone: '+54 11 4000-0000',
+    phone: '+51 1 400-0000',
     role: 'admin' as const,
     address: [
       {
-        street: 'Av. San Juan 2565',
-        city: 'Buenos Aires',
-        state: 'CABA',
-        zip: '1231',
-        country: 'Argentina',
+        street: 'Av. Javier Prado Este 2565',
+        city: 'Lima',
+        state: 'Lima',
+        zip: '15034',
+        country: 'Perú',
       },
     ],
   },
@@ -446,15 +450,15 @@ const DEMO_USER_INPUTS = [
     password: 'demo-password',
     firstName: 'Martín',
     lastName: 'Díaz',
-    phone: '+54 11 4777-0000',
+    phone: '+51 1 477-0000',
     role: 'customer' as const,
     address: [
       {
-        street: 'Bv. Oro 1930',
-        city: 'Buenos Aires',
-        state: 'CABA',
-        zip: '1427',
-        country: 'Argentina',
+        street: 'Av. Arequipa 1930',
+        city: 'Lima',
+        state: 'Lima',
+        zip: '15046',
+        country: 'Perú',
       },
     ],
   },
@@ -484,20 +488,24 @@ export function ensureCatalogSeeded(): SeedResult {
 
 /**
  * Seeds the full demo dataset when the in-memory stores are empty.
- * Each section (catalog, demo user, demo promotions) is guarded
- * independently, so a process that already holds catalog data still gets
- * the user/promotions sections added.
+ * Each section is guarded independently, so a process that already holds
+ * catalog data still gets reference products, users, and promotions added.
  * Safe to call repeatedly (instrumentation register, hot reloads).
  */
 export function seedCatalog(): SeedResult {
   const catalog = seedCatalogData();
+  const referenceProducts = seedReferenceProducts();
   const users = seedDemoUsers();
   const promos = seedDemoPromotions();
 
   return {
-    seeded: catalog.seeded || users.seeded || promos.seeded,
+    seeded:
+      catalog.seeded ||
+      referenceProducts.seeded ||
+      users.seeded ||
+      promos.seeded,
     categories: catalog.categories,
-    products: catalog.products,
+    products: catalog.products + referenceProducts.products,
     users: users.users,
     promotions: promos.promotions,
   };
@@ -536,6 +544,60 @@ function seedCatalogData(): { seeded: boolean; categories: number; products: num
   }
 
   return { seeded: true, categories: CATEGORY_SEEDS.length, products: PRODUCT_SEEDS.length };
+}
+
+function seedReferenceProducts(): { seeded: boolean; products: number } {
+  const existingProducts = productManager.findAll();
+  const existingSkus = new Set(
+    existingProducts.map((product) => product.sku.toLowerCase()),
+  );
+  const existingNames = new Set(
+    existingProducts.map((product) => normalizeProductIdentity(product.name)),
+  );
+  let created = 0;
+
+  for (const reference of [
+    ...OFFER_PRODUCT_REFERENCES,
+    ...PROMOTION_PRODUCT_REFERENCES,
+  ]) {
+    const catalogProduct = reference.catalogProduct;
+    const sku = catalogProduct.sku.toLowerCase();
+    const name = normalizeProductIdentity(reference.name);
+    if (existingSkus.has(sku) || existingNames.has(name)) continue;
+
+    const category = categoryManager.findBySlug(catalogProduct.categorySlug);
+    if (!category) {
+      throw new Error(
+        `Cannot seed ${catalogProduct.sku}: category "${catalogProduct.categorySlug}" is missing.`,
+      );
+    }
+
+    productManager.create({
+      name: reference.name,
+      description: catalogProduct.description,
+      price: catalogProduct.price,
+      compareAtPrice: null,
+      images: [reference.imageUrl],
+      categoryId: category.id,
+      sku: catalogProduct.sku,
+      stock: catalogProduct.stock,
+      rating: catalogProduct.rating,
+      isActive: true,
+    });
+    existingSkus.add(sku);
+    existingNames.add(name);
+    created++;
+  }
+
+  return { seeded: created > 0, products: created };
+}
+
+function normalizeProductIdentity(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
 }
 
 /**

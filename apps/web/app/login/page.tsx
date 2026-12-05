@@ -36,9 +36,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-16">
       <header className="space-y-2 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">Iniciá sesión</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Inicia sesión</h1>
         <p className="text-sm text-muted-foreground">
-          Accedé con tu cuenta para finalizar compras y ver pedidos.
+          Accede con tu cuenta para finalizar compras y ver pedidos.
         </p>
       </header>
 

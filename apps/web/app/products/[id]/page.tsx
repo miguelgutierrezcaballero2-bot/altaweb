@@ -20,7 +20,7 @@ import {
   CardContent,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { formatPrice } from '@/components/catalog/product-card';
+import { formatPrice, formatRating } from '@/lib/format';
 import { ensureCatalogSeeded } from '@/lib/seed/catalog-seed';
 
 interface ProductDetailPageProps {
@@ -89,7 +89,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               )}
               <Badge variant="outline" className="gap-1">
                 <StarIcon className="size-3 fill-current" />
-                {new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1 }).format(product.rating)}
+                {formatRating(product.rating)}
               </Badge>
               {/* Real availability, straight from the stock contract. */}
               <Badge variant={product.stock > 0 ? 'outline' : 'destructive'}>
@@ -114,7 +114,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 {discountPct && <Badge variant="destructive">-{discountPct}%</Badge>}
               </div>
               <p className="text-xs text-muted-foreground">
-                Precio por unidad · IVA incluido
+                Precio por unidad · IGV incluido
               </p>
             </div>
 

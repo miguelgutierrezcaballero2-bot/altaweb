@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
     return NextResponse.json({ order });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch order' },
       { status: 500 }
@@ -36,7 +36,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
     return NextResponse.json({ order });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to update order' },
       { status: 400 }
@@ -55,7 +55,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
     return NextResponse.json({ order });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to cancel order' },
       { status: 400 }

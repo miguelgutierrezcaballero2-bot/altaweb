@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Cart not found' }, { status: 404 });
     }
     return NextResponse.json({ cart });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch cart' },
       { status: 500 }
@@ -61,7 +61,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Cart not found' }, { status: 404 });
     }
     return NextResponse.json({ cart });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to update cart' },
       { status: 400 }

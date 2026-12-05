@@ -13,7 +13,7 @@ export async function PUT(
     const params = await paramsPromise;
     const count = notificationManager.markAllAsRead(params.id);
     return NextResponse.json({ markedAsRead: count });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to mark notifications as read' },
       { status: 400 }

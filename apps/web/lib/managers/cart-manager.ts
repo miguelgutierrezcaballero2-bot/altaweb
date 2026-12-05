@@ -2,7 +2,7 @@
  * CartManager — Singleton in-memory CRUD for Cart entities
  */
 
-import type { Cart, CartItem, CreateCartInput, AddCartItemInput, UpdateCartItemInput, ApplyDiscountInput } from '../types/cart';
+import type { Cart, CartItem, CreateCartInput, AddCartItemInput } from '../types/cart';
 
 class CartManager {
   private static instance: CartManager;
@@ -23,7 +23,7 @@ class CartManager {
     const now = new Date();
     const items = input.items ?? [];
     const subtotal = this.calculateSubtotal(items);
-    const tax = subtotal * 0.08;
+    const tax = subtotal * 0.18;
     const discountAmount = input.discountCode ? subtotal * 0.1 : 0;
     const total = subtotal + tax - discountAmount;
 
@@ -155,7 +155,7 @@ class CartManager {
     if (!cart) return undefined;
 
     const subtotal = this.calculateSubtotal(cart.items);
-    const tax = subtotal * 0.08;
+    const tax = subtotal * 0.18;
     const discountAmount = cart.discountCode ? subtotal * 0.1 : 0;
     const total = subtotal + tax - discountAmount;
 
@@ -173,7 +173,7 @@ class CartManager {
   /** Recalculate subtotal, tax, and total for a cart */
   private recalculateCart(cart: Cart, items: CartItem[]): Cart {
     const subtotal = this.calculateSubtotal(items);
-    const tax = subtotal * 0.08;
+    const tax = subtotal * 0.18;
     const discountAmount = cart.discountCode ? subtotal * 0.1 : 0;
     const total = subtotal + tax - discountAmount;
 

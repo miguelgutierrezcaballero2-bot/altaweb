@@ -34,7 +34,7 @@ export interface SessionClaimsInput {
   token?: string;
 }
 
-export interface SessionClaims extends Required<SessionClaimsInput> {}
+export type SessionClaims = Required<SessionClaimsInput>;
 
 export function encodeSessionCookie(input: SessionClaimsInput): string {
   const claims: SessionClaims = {

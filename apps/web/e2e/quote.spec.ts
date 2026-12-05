@@ -22,7 +22,7 @@ test.describe('quote surface', () => {
     await page.goto('/quote');
     const rubro = page.getByRole('combobox', { name: 'Rubro (opcional)' });
     const options = await rubro.locator('option').allTextContents();
-    expect(options).toContain('Elegí un rubro…');
+    expect(options).toContain('Elige un rubro…');
     expect(options).toContain('Pollerías');
     expect(options).toContain('Cafeterías');
     expect(options).toContain('Pizzerías');
@@ -51,9 +51,9 @@ test.describe('quote surface', () => {
     });
 
     await page.goto('/quote');
-    await page.locator('#quoteEmpresa').fill('Pollería Don Julián SRL');
+    await page.locator('#quoteEmpresa').fill('Pollería Don Julián S.A.C.');
     await page.locator('#quoteName').fill('Julián Fernández');
-    await page.locator('#quoteEmail').fill('compras@donjulian.com.ar');
+    await page.locator('#quoteEmail').fill('compras@empresa.com.pe');
     await page
       .locator('#quoteItems')
       .fill('Horno pizzero 2 pisos\nAmasadora 30 L');
@@ -64,10 +64,10 @@ test.describe('quote surface', () => {
     ).toBeVisible();
     // Composed text renders with the entered data + the contact footer.
     const summary = page.getByRole('main').locator('pre');
-    await expect(summary).toContainText('Empresa: Pollería Don Julián SRL');
+    await expect(summary).toContainText('Empresa: Pollería Don Julián S.A.C.');
     await expect(summary).toContainText('Rubro: Sin especificar');
     await expect(summary).toContainText('- Horno pizzero 2 pisos');
-    await expect(summary).toContainText('ventas@altacocina.com');
+    await expect(summary).toContainText('ventas@altacocina.com.pe');
     // Honesty notice: the demo says exactly what it did and didn't.
     await expect(
       page.getByRole('main').getByText('Demostración sin backend'),
@@ -81,7 +81,7 @@ test.describe('quote surface', () => {
     await page.goto('/quote');
     await page.locator('#quoteEmpresa').fill('Confitería Rosedal SA');
     await page.locator('#quoteName').fill('Rosa Pérez');
-    await page.locator('#quoteEmail').fill('rosa@rosedal.com.ar');
+    await page.locator('#quoteEmail').fill('rosa@rosedal.com.pe');
     await page
       .getByRole('combobox', { name: 'Rubro (opcional)' })
       .selectOption('cafeterias');
@@ -129,7 +129,7 @@ test.describe('PDP sticky add-to-cart (mobile viewport)', () => {
     const card = page
       .getByRole('region', { name: 'Equipos disponibles' })
       .locator('[data-slot="card"]')
-      .filter({ hasText: '4.650.000' })
+      .filter({ hasText: '4,650,000' })
       .first();
     await card.getByRole('link').first().click();
     await expect(page).toHaveURL(/\/products\//);
@@ -138,7 +138,7 @@ test.describe('PDP sticky add-to-cart (mobile viewport)', () => {
       name: 'Barra de compra rápida',
     });
     await expect(sticky).toBeVisible();
-    await expect(sticky).toContainText('4.650.000');
+    await expect(sticky).toContainText('4,650,000');
     await expect(sticky).toContainText('por unidad');
 
     // Same shared cart CTA: adding opens the drawer (auto-open behavior).
@@ -153,7 +153,7 @@ test.describe('PDP sticky add-to-cart (mobile viewport)', () => {
     const card = page
       .getByRole('region', { name: 'Equipos disponibles' })
       .locator('[data-slot="card"]')
-      .filter({ hasText: '4.650.000' })
+      .filter({ hasText: '4,650,000' })
       .first();
     await card.getByRole('link').first().click();
     await expect(page).toHaveURL(/\/products\//);
@@ -174,7 +174,7 @@ test('sticky bar stays hidden on desktop (inline panel CTA remains)', async ({
   const card = page
     .getByRole('region', { name: 'Equipos disponibles' })
     .locator('[data-slot="card"]')
-    .filter({ hasText: '4.650.000' })
+    .filter({ hasText: '4,650,000' })
     .first();
   await card.getByRole('link').first().click();
   await expect(page).toHaveURL(/\/products\//);

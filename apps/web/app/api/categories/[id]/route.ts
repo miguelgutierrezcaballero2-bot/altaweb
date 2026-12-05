@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
     return NextResponse.json({ category });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch category' },
       { status: 500 }
@@ -36,7 +36,7 @@ export async function PUT(
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
     return NextResponse.json({ category });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to update category' },
       { status: 400 }
@@ -55,7 +55,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
     return NextResponse.json({ deleted: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to delete category' },
       { status: 500 }

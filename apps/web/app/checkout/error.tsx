@@ -28,7 +28,7 @@ export default function CheckoutError({
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
         No pudimos mostrar el formulario de compra. El carrito sigue intacto:
-        reintentá o volvé al catálogo para retomar el pedido.
+        reintenta o vuelve al catálogo para retomar el pedido.
       </p>
       {error.digest && (
         <p className="mt-1 text-xs text-muted-foreground/70">

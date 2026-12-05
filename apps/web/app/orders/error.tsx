@@ -28,7 +28,7 @@ export default function OrdersError({
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
         Algo falló al cargar el listado. Los pedidos registrados no se pierden:
-        reintentá la vista o volvé al inicio.
+        reintenta la vista o vuelve al inicio.
       </p>
       {error.digest && (
         <p className="mt-1 text-xs text-muted-foreground/70">

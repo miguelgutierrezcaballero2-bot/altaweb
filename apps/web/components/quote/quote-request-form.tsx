@@ -32,9 +32,9 @@ interface QuoteCategory {
 }
 
 const quoteSchema = z.object({
-  empresa: z.string().min(2, 'Ingresá el nombre de la empresa'),
-  contactName: z.string().min(2, 'Ingresá tu nombre y apellido'),
-  contactEmail: z.email('Ingresá un correo válido'),
+  empresa: z.string().min(2, 'Ingresa el nombre de la empresa'),
+  contactName: z.string().min(2, 'Ingresa tu nombre y apellido'),
+  contactEmail: z.email('Ingresa un correo válido'),
   /** Rubro is optional; value is a real category slug ('varios' = UI honesty). */
   category: z.string(),
   items: z.string(),
@@ -137,7 +137,7 @@ export function QuoteRequestForm({
       {/* Honesty notice — the submit behavior says what it did and didn't. */}
       <p className="mt-4 rounded-lg border border-secondary/40 bg-secondary/10 px-3 py-2 text-xs text-muted-foreground">
         Sin cuenta y sin registro: al generar la solicitud se compone el
-        texto acá mismo para que lo copies o lo envíes por tu correo. El
+        texto aquí mismo para que lo copies o lo envíes por tu correo. El
         sitio no guarda ni transmite datos por este formulario.
       </p>
 
@@ -154,7 +154,7 @@ export function QuoteRequestForm({
             <Label htmlFor="quoteEmpresa">Empresa</Label>
             <Input
               id="quoteEmpresa"
-              placeholder="Pollería Don Julián SRL"
+              placeholder="Pollería Don Julián S.A.C."
               autoComplete="organization"
               {...register('empresa')}
             />
@@ -181,7 +181,7 @@ export function QuoteRequestForm({
             <Input
               id="quoteEmail"
               type="email"
-              placeholder="compras@negocios.com.ar"
+              placeholder="compras@empresa.com.pe"
               autoComplete="email"
               {...register('contactEmail')}
             />
@@ -198,7 +198,7 @@ export function QuoteRequestForm({
               className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               {...register('category')}
             >
-              <option value="">Elegí un rubro…</option>
+              <option value="">Elige un rubro…</option>
               {categories.map((category) => (
                 <option key={category.slug} value={category.slug}>
                   {category.name}

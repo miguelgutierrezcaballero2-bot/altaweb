@@ -1,9 +1,11 @@
 /**
  * Cart store — client-side cart and drawer state for the storefront shell.
- * Phase 2 is local-only state; sync with the cart API domain lands in Phase 4.
+ * Persists cart items in localStorage (skipHydration avoids SSR mismatches);
+ * sync with a real backend cart endpoint will replace/augment this later.
  */
 
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 /** A line item kept in the cart until checkout/planning phases decide otherwise. */
 export interface CartItem {
@@ -30,52 +32,73 @@ interface CartState {
   clearCart: () => void;
 }
 
-export const useCartStore = create<CartState>()((set) => ({
-  items: [],
-  isOpen: false,
+const noopStorage: Storage = {
+  length: 0,
+  clear: () => undefined,
+  getItem: () => null,
+  key: () => null,
+  removeItem: () => undefined,
+  setItem: () => undefined,
+};
 
-  openCart: () => set({ isOpen: true }),
-  closeCart: () => set({ isOpen: false }),
+export const useCartStore = create<CartState>()(
+  persist(
+    (set) => ({
+      items: [],
+      isOpen: false,
 
-  addItem: (item, qty = 1) =>
-    set((state) => {
-      const existing = state.items.find((i) => i.productId === item.productId);
-      if (existing) {
-        return {
+      openCart: () => set({ isOpen: true }),
+      closeCart: () => set({ isOpen: false }),
+
+      addItem: (item, qty = 1) =>
+        set((state) => {
+          const existing = state.items.find((i) => i.productId === item.productId);
+          if (existing) {
+            return {
+              ...state,
+              isOpen: true,
+              items: state.items.map((i) =>
+                i.productId === item.productId ? { ...i, qty: i.qty + qty } : i
+              ),
+            };
+          }
+          return { ...state, isOpen: true, items: [...state.items, { ...item, qty }] };
+        }),
+
+      incrementQty: (productId) =>
+        set((state) => ({
           ...state,
-          isOpen: true,
           items: state.items.map((i) =>
-            i.productId === item.productId ? { ...i, qty: i.qty + qty } : i
+            i.productId === productId ? { ...i, qty: i.qty + 1 } : i
           ),
-        };
-      }
-      return { ...state, isOpen: true, items: [...state.items, { ...item, qty }] };
+        })),
+
+      decrementQty: (productId) =>
+        set((state) => ({
+          ...state,
+          items: state.items
+            .map((i) => (i.productId === productId ? { ...i, qty: i.qty - 1 } : i))
+            .filter((i) => i.qty > 0),
+        })),
+
+      removeItem: (productId) =>
+        set((state) => ({
+          ...state,
+          items: state.items.filter((i) => i.productId !== productId),
+        })),
+
+      clearCart: () => set({ items: [] }),
     }),
-
-  incrementQty: (productId) =>
-    set((state) => ({
-      ...state,
-      items: state.items.map((i) =>
-        i.productId === productId ? { ...i, qty: i.qty + 1 } : i
+    {
+      name: 'altacocina-cart',
+      storage: createJSONStorage(() =>
+        typeof window !== 'undefined' ? window.localStorage : noopStorage,
       ),
-    })),
-
-  decrementQty: (productId) =>
-    set((state) => ({
-      ...state,
-      items: state.items
-        .map((i) => (i.productId === productId ? { ...i, qty: i.qty - 1 } : i))
-        .filter((i) => i.qty > 0),
-    })),
-
-  removeItem: (productId) =>
-    set((state) => ({
-      ...state,
-      items: state.items.filter((i) => i.productId !== productId),
-    })),
-
-  clearCart: () => set({ items: [] }),
-}));
+      partialize: (state) => ({ items: state.items }),
+      skipHydration: true,
+    },
+  ),
+);
 
 /** Selector: cart subtotal (unit price × qty, summed). */
 export const selectSubtotal = (state: CartState): number =>

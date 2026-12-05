@@ -27,8 +27,8 @@ export default function ProductsError({
         No pudimos cargar el catálogo
       </h1>
       <p className="mt-3 text-sm text-muted-foreground">
-        Algo falló al traer los equipos de esta sección. Probá de nuevo; si el
-        problema sigue, el link directo al rubro es la salida.
+        Algo falló al traer los equipos de esta sección. Prueba de nuevo; si el
+        problema sigue, el enlace directo al rubro es la salida.
       </p>
       {error.digest && (
         <p className="mt-1 text-xs text-muted-foreground/70">

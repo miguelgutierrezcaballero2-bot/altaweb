@@ -16,7 +16,7 @@ export async function GET(
       return NextResponse.json({ error: 'Tracking not found' }, { status: 404 });
     }
     return NextResponse.json({ tracking });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch tracking' },
       { status: 500 }

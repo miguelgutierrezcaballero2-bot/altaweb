@@ -13,7 +13,7 @@ export async function GET(
     const params = await paramsPromise;
     const count = notificationManager.getUnreadCount(params.id);
     return NextResponse.json({ unreadCount: count });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch unread count' },
       { status: 500 }

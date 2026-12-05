@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     const address: Address = { street, city, state, zip, country };
     const estimates = shippingManager.estimateCost(address, weight, method);
     return NextResponse.json({ estimates });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to estimate shipping cost' },
       { status: 500 }

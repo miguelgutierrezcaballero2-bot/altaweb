@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({ shipments: [] });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch shipping' },
       { status: 500 }
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const shipping = shippingManager.create(body);
     return NextResponse.json({ shipping }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create shipping' },
       { status: 400 }

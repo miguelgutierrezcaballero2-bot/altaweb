@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     const items = inventoryManager.findAll();
     return NextResponse.json({ inventory: items });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to fetch inventory' },
       { status: 500 }
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const item = inventoryManager.create(body);
     return NextResponse.json({ inventory: item }, { status: 201 });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { error: 'Failed to create inventory record' },
       { status: 400 }

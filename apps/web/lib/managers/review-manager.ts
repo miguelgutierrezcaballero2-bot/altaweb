@@ -2,7 +2,7 @@
  * ReviewManager — Singleton in-memory CRUD for Review entities
  */
 
-import type { Review, CreateReviewInput, UpdateReviewStatusInput, ReviewRatingStats, ReviewStatus } from '../types/review';
+import type { Review, CreateReviewInput, ReviewStatus } from '../types/review';
 
 class ReviewManager {
   private static instance: ReviewManager;

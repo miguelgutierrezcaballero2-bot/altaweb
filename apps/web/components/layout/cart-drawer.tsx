@@ -8,6 +8,7 @@
  */
 
 import Link from 'next/link';
+import { useEffect } from 'react';
 import {
   MinusIcon,
   PackageIcon,
@@ -29,15 +30,7 @@ import {
   selectTotalUnits,
   useCartStore,
 } from '@/lib/store/cart-store';
-
-/** Formats prices in es-AR pesos for the B2B storefront. */
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
+import { formatPrice } from '@/lib/format';
 
 /** Header trigger: cart icon with a unit-count badge; opens the drawer. */
 export function CartButton({ className }: { className?: string }) {
@@ -72,6 +65,10 @@ export function CartDrawer() {
   const clearCart = useCartStore((state) => state.clearCart);
   const subtotal = useCartStore(selectSubtotal);
 
+  useEffect(() => {
+    void useCartStore.persist.rehydrate();
+  }, []);
+
   return (
     <Sheet open={isOpen} onOpenChange={(open) => (open ? undefined : closeCart())}>
       <SheetContent side="right" className="flex w-full flex-col gap-0">
@@ -89,7 +86,7 @@ export function CartDrawer() {
             </span>
             <p className="font-medium">Tu carrito está vacío</p>
             <p className="text-sm text-muted-foreground">
-              Agregá equipos desde el catálogo.
+              Agrega equipos desde el catálogo.
             </p>
             <Button variant="outline" nativeButton={false} render={<Link href="/products" />}>
               Ver catálogo

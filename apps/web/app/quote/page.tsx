@@ -74,16 +74,16 @@ export default async function QuotePage({ searchParams }: QuotePageProps) {
       <QuoteRequestForm
         categories={categories}
         prefill={prefill}
-        quoteEmail="ventas@altacocina.com"
+        quoteEmail="ventas@altacocina.com.pe"
       />
 
       <div className="mt-8 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-        <span>¿Dudas mientras escribís?</span>
+        <span>¿Dudas mientras escribes?</span>
         <Link
           href="/products"
           className="inline-flex items-center gap-1 font-semibold text-primary hover:underline underline-offset-4"
         >
-          Explorá el catálogo
+          Explora el catálogo
           <ArrowRightIcon className="size-4" />
         </Link>
       </div>
